@@ -1,9 +1,16 @@
 import { getStore } from "@netlify/blobs";
 
-const STORE_NAME = "gato-landing-analytics-v1";
+const IS_PREVIEW = process.env.CONTEXT === "deploy-preview";
+const STORE_NAME = IS_PREVIEW ? "gato-landing-analytics-preview-v1" : "gato-landing-analytics-v1";
 const MAX_BODY = 8192;
 const ALLOWED_TYPES = new Set(["page_view", "click", "scroll"]);
-const ALLOWED_HOSTS = new Set(["xn--h49a23sumlf7l.kr", "www.xn--h49a23sumlf7l.kr", "알뜰개통.kr", "www.알뜰개통.kr"]);
+const ALLOWED_HOSTS = new Set([
+  "xn--h49a23sumlf7l.kr",
+  "www.xn--h49a23sumlf7l.kr",
+  "알뜰개통.kr",
+  "www.알뜰개통.kr",
+  "deploy-preview-1--prismatic-piroshki-68571d.netlify.app"
+]);
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -19,7 +26,7 @@ function authorized(request) {
 }
 
 function safeText(value, max = 160) {
-  return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, "").slice(0, max) : "";
+  return typeof value === "string" ? value.replace(/[\\u0000-\\u001f\\u007f]/g, "").slice(0, max) : "";
 }
 
 export default async function handler(request) {
@@ -72,7 +79,7 @@ export default async function handler(request) {
       const { blobs } = await store.list({ prefix: "events/" });
       const events = [];
       for (const blob of blobs) {
-        const match = blob.key.match(/^events\/(\d{4}-\d{2}-\d{2})\//);
+        const match = blob.key.match(/^events\\/(\\d{4}-\\d{2}-\\d{2})\\//);
         if (!match || Date.parse(match[1] + "T00:00:00Z") < since - 86400000) continue;
         const value = await store.get(blob.key);
         if (!value) continue;
@@ -82,7 +89,7 @@ export default async function handler(request) {
         } catch (_) {}
       }
       events.sort((a, b) => b.at.localeCompare(a.at));
-      return json({ ok: true, days, events: events.slice(0, 5000) });
+      return json({ ok: true, days, events: events.slice(0, 5000), environment: IS_PREVIEW ? "preview" : "production" });
     }
 
     return json({ error: "method_not_allowed" }, 405);
