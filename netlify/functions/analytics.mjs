@@ -22,7 +22,7 @@ function json(data, status = 200) {
 function authorized(request) {
   const configured = process.env.GATO_ANALYTICS_ADMIN_TOKEN;
   const supplied = request.headers.get("authorization") || "";
-  return Boolean(configured && supplied === \`Bearer \${configured}\`);
+  return Boolean(configured && supplied === "Bearer " + configured);
 }
 
 function safeText(value, max = 160) {
@@ -67,7 +67,7 @@ export default async function handler(request) {
       };
       // Deliberately do not persist request IP, cookies, names, phone numbers, or full query strings.
       const day = now.toISOString().slice(0, 10);
-      await store.set(\`events/\${day}/\${now.getTime()}-\${event.id}.json\`, JSON.stringify(event));
+      await store.set("events/" + day + "/" + now.getTime() + "-" + event.id + ".json", JSON.stringify(event));
       return json({ ok: true }, 202);
     }
 
