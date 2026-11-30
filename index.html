@@ -522,7 +522,7 @@ document.addEventListener('submit', async function(event) {
   status.textContent = '';
   try {
     const response = await fetch('/api/contact', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.fromEntries(new FormData(form)))});
-    if (!response.ok) throw new Error('contact HTTP '+response.status);
+    if (!response.ok) { const d = await response.json().catch(function(){return {};}); throw new Error(response.status+' '+(d.error||'')); }
     if (window.gatoTrack) window.gatoTrack('연락 요청 접수 완료', 'form:sent', '연락 요청');
     status.textContent = '연락 요청이 접수되었습니다. 확인 후 안내드리겠습니다.';
     status.style.color = '#176b4c';
@@ -530,6 +530,7 @@ document.addEventListener('submit', async function(event) {
   } catch (error) {
     status.textContent = '접수 중 오류가 발생했습니다. 잠시 후 다시 시도하시거나 상단 전화·카카오톡을 이용해 주세요.';
     status.style.color = '#b42318';
+    if (location.hostname.endsWith('.pages.dev')) status.textContent += ' [시험용 오류 코드: ' + error.message + ']';
     console.error('contact submit failed:',error);
   } finally {
     button.disabled = false;

@@ -26,13 +26,15 @@ export async function onRequestPost({ request, env }) {
   const fresh = (recent.get(ip) || []).filter(t => now - t < 10 * 60 * 1000);
   if (fresh.length >= 5) return reply(429, { ok: false, error: 'too_many' });
 
-  const token = env.TELEGRAM_BOT_TOKEN, chatId = env.TELEGRAM_CHAT_ID;
-  if (!token || !chatId) return reply(500, { ok: false, error: 'not_configured' });
+  const token = String(env.TELEGRAM_BOT_TOKEN || '').trim(), chatId = String(env.TELEGRAM_CHAT_ID || '').trim();
+  const missing = [!token && 'TELEGRAM_BOT_TOKEN', !chatId && 'TELEGRAM_CHAT_ID'].filter(Boolean);
+  if (missing.length) return reply(500, { ok: false, error: '설정값 없음: ' + missing.join(', ') });
 
   const when = new Date(now).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
   const test = url.hostname.endsWith('.pages.dev') ? '[시험 주소에서 접수] ' : '';
   const text = `📩 ${test}가토통신 새 콜백 접수 (가토선불폰)\n\n연락처: ${contact}\n시간: ${when}\n요청 내용: ${message}`;
 
+  let reason = '연결 실패';
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
@@ -43,9 +45,11 @@ export async function onRequestPost({ request, env }) {
         fresh.push(now); if (recent.size > 5000) recent.clear(); recent.set(ip, fresh);
         return reply(200, { ok: true });
       }
-      console.error('telegram', r.status);
+      const why = await r.json().catch(() => ({}));
+      reason = r.status + ' ' + String(why.description || '').slice(0, 100); // 텔레그램이 알려준 이유 (비밀값은 들어 있지 않아요)
+      console.error('telegram', reason);
       if (r.status < 500) break;
     } catch (e) { console.error('telegram', e && e.message); }
   }
-  return reply(502, { ok: false, error: 'telegram' });
+  return reply(502, { ok: false, error: 'telegram ' + reason });
 }
