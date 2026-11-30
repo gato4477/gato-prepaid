@@ -60,6 +60,7 @@ export default async function handler(request) {
         medium: safeText(input.medium, 100),
         campaign: safeText(input.campaign, 120),
         referrer_domain: safeText(input.referrer_domain, 120),
+        event_name: safeText(input.event_name, 80),
         label: safeText(input.label, 100),
         href: safeText(input.href, 300),
         destination: safeText(input.destination, 30),
