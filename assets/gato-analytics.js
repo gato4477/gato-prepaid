@@ -90,7 +90,7 @@
     document.addEventListener("click", function (event) {
       const target = event.target.closest("a,button");
       if (!target) return;
-      const label = (target.innerText || target.getAttribute("aria-label") || target.title || "").replace(/\\s+/g, " ").trim().slice(0, 100);
+      const label = (target.innerText || target.getAttribute("aria-label") || target.title || "").replace(/\s+/g, " ").trim().slice(0, 100);
       let href = "";
       let destination = "button";
       if (target.matches("a[href]")) {
