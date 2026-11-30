@@ -65,7 +65,7 @@
   try { v = JSON.parse(get(KEY) || 'null'); } catch (e) {}
   /* 30분 넘게 쉬었거나, 다른 경로(광고·검색 등)로 새로 들어오면 새 방문 */
   if (!v || !v.id || now - v.last > IDLE || (s.external && s.key !== v.key)) {
-    v = { id: newId(), last: now, n: 0, ok: false, key: s.key, meta: {
+    v = { id: newId(), last: now, n: 0, key: s.key, meta: {
       t0: now, source: s.src, detail: s.detail, ref: s.ref, landing: page(),
       device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? '모바일' : 'PC' } };
   }
@@ -75,11 +75,11 @@
     try { var latest = JSON.parse(get(KEY) || 'null'); if (latest && latest.id === v.id) v = latest; } catch (e) {}
     if (v.n >= MAX) return;
     v.n++; v.last = Date.now(); save();
-    var id = v.id, body = { sid: id, event: ev };
-    if (!v.ok) body.meta = v.meta;
+    /* 방문 정보는 매번 같이 보내요. 저장소는 처음 받은 값만 남기고, 첫 전송이 빠졌어도 목록에 보여요. */
+    var body = { sid: v.id, meta: v.meta, event: ev };
     try {
       fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true })
-        .then(function (r) { if (r.ok && v.id === id) { v.ok = true; save(); } }).catch(function () {});
+        .catch(function () {});
     } catch (e) {}
   }
 
