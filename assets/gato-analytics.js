@@ -103,7 +103,14 @@
           if (url.hostname.includes("n-telecom.co.kr")) destination = "ntelecom";
         } catch (_) {}
       }
-      send("click", { label, href, destination });
+      // Give every clickable item a stable tracking key, even when markup has no data-track.
+      const explicitTrack = target.getAttribute("data-track");
+      const eventName = (explicitTrack || [destination, label].filter(Boolean).join("_"))
+        .toLowerCase()
+        .replace(/[^a-z0-9가-힣]+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .slice(0, 80) || "unnamed_click";
+      send("click", { event_name: eventName, label, href, destination });
     }, true);
   }
 
