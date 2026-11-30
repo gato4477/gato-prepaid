@@ -1,29 +1,9 @@
 (function () {
   "use strict";
-  // Loaded only on the landing page. No tracking is sent until the visitor opts in.
+  // Landing-page analytics. No customer-facing popup or consent banner.
   const ENDPOINT = "/.netlify/functions/analytics";
-  const CONSENT_KEY = "gato_analytics_consent";
   const VISITOR_KEY = "gato_analytics_visitor";
   const SESSION_KEY = "gato_analytics_session";
-  const existingConsent = localStorage.getItem(CONSENT_KEY);
-
-  function consentNotice() {
-    if (existingConsent || document.getElementById("gato-analytics-consent")) return;
-    const box = document.createElement("aside");
-    box.id = "gato-analytics-consent";
-    box.setAttribute("role", "dialog");
-    box.setAttribute("aria-label", "사이트 이용 분석 안내");
-    box.style.cssText = "position:fixed;z-index:9999;left:16px;right:16px;bottom:16px;max-width:720px;margin:auto;padding:16px 18px;background:#173f59;color:#fff;border-radius:16px;box-shadow:0 8px 32px #102b3d44;font:14px/1.6 Arial,'Apple SD Gothic Neo','Malgun Gothic',sans-serif";
-    box.innerHTML = '<div style="font-weight:800;margin-bottom:5px">사이트 이용 분석 안내</div><div>방문 경로와 페이지 내 버튼 클릭·스크롤 흐름을 분석해 사이트를 개선합니다. 이름·전화번호·IP 주소는 분석 데이터로 저장하지 않습니다. 동의하지 않아도 사이트를 이용할 수 있습니다.</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button type="button" data-choice="no" style="border:1px solid #c6e5f7;background:transparent;color:#fff;border-radius:9px;padding:9px 14px">동의하지 않음</button><button type="button" data-choice="yes" style="border:0;background:#69c7fc;color:#173f59;font-weight:800;border-radius:9px;padding:9px 16px">동의하고 계속</button></div>';
-    box.addEventListener("click", function (event) {
-      const choice = event.target.closest("button[data-choice]");
-      if (!choice) return;
-      localStorage.setItem(CONSENT_KEY, choice.dataset.choice);
-      box.remove();
-      if (choice.dataset.choice === "yes") start();
-    });
-    document.body.appendChild(box);
-  }
 
   function id(key, storage) {
     let value = storage.getItem(key);
@@ -36,7 +16,8 @@
 
   function sourceInfo() {
     const params = new URLSearchParams(location.search);
-    const ref = document.referrer ? new URL(document.referrer) : null;
+    let ref = null;
+    try { ref = document.referrer ? new URL(document.referrer) : null; } catch (_) {}
     let source = params.get("utm_source") || "";
     if (!source && ref) {
       const host = ref.hostname.toLowerCase();
@@ -79,9 +60,14 @@
   }
 
   function start() {
-    if (visitorId) return;
-    visitorId = id(VISITOR_KEY, localStorage);
-    sessionId = id(SESSION_KEY, sessionStorage);
+    try {
+      visitorId = id(VISITOR_KEY, localStorage);
+      sessionId = id(SESSION_KEY, sessionStorage);
+    } catch (_) {
+      // If browser storage is unavailable, use an in-memory identifier for this page view.
+      visitorId = "ephemeral-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+      sessionId = visitorId;
+    }
     base = sourceInfo();
     send("page_view");
     const milestones = new Set();
@@ -106,7 +92,7 @@
     document.addEventListener("click", function (event) {
       const target = event.target.closest("a,button");
       if (!target) return;
-      const label = (target.innerText || target.getAttribute("aria-label") || target.title || "").replace(/\s+/g, " ").trim().slice(0, 100);
+      const label = (target.innerText || target.getAttribute("aria-label") || target.title || "").replace(/\\s+/g, " ").trim().slice(0, 100);
       let href = "";
       let destination = "button";
       if (target.matches("a[href]")) {
@@ -123,9 +109,9 @@
     }, true);
   }
 
-  if (existingConsent === "yes") start();
-  else if (!existingConsent) {
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", consentNotice, { once: true });
-    else consentNotice();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start, { once: true });
+  } else {
+    start();
   }
 })();
