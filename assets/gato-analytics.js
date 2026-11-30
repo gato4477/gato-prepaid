@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  // Landing-page analytics. No customer-facing popup or consent banner.
+  // Tracks only the 알뜰개통.kr landing page. No customer-facing popup.
   const ENDPOINT = "/.netlify/functions/analytics";
   const VISITOR_KEY = "gato_analytics_visitor";
   const SESSION_KEY = "gato_analytics_session";
@@ -42,7 +42,6 @@
     if (!visitorId || !sessionId) return;
     const payload = {
       type,
-      at: new Date().toISOString(),
       visitor_id: visitorId,
       session_id: sessionId,
       path: location.pathname,
@@ -64,7 +63,6 @@
       visitorId = id(VISITOR_KEY, localStorage);
       sessionId = id(SESSION_KEY, sessionStorage);
     } catch (_) {
-      // If browser storage is unavailable, use an in-memory identifier for this page view.
       visitorId = "ephemeral-" + Date.now() + "-" + Math.random().toString(36).slice(2);
       sessionId = visitorId;
     }
@@ -109,6 +107,8 @@
     }, true);
   }
 
+  // Only the landing-page root is instrumented; no tracking on other paths.
+  if (location.pathname !== "/") return;
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start, { once: true });
   } else {
