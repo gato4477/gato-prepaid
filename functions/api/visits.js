@@ -12,6 +12,7 @@ async function samePassword(a, b) {
 }
 
 export async function onRequestPost({ request, env }) {
+  const db = env.DB || env['gato-prepaid-visits']; // 바인딩 이름은 둘 다 받아요
   if (!env.BLOG_ADMIN_PASSWORD) return reply(503, { error: 'Cloudflare 환경 변수 BLOG_ADMIN_PASSWORD 설정이 필요합니다.' });
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown', now = Date.now();
   const bad = (fails.get(ip) || []).filter(t => now - t < 10 * 60 * 1000);
@@ -22,13 +23,13 @@ export async function onRequestPost({ request, env }) {
     bad.push(now); if (fails.size > 5000) fails.clear(); fails.set(ip, bad);
     return reply(401, { error: '관리자 비밀번호가 틀렸습니다.' });
   }
-  if (!env.DB) return reply(503, { error: '접속 기록 저장소가 아직 연결되지 않았어요. Cloudflare 설정 → 바인딩에서 D1 데이터베이스를 변수 이름 DB 로 추가하고 다시 배포해 주세요.' });
+  if (!db) return reply(503, { error: '접속 기록 저장소가 아직 연결되지 않았어요. Cloudflare 설정 → 바인딩에서 D1 데이터베이스를 변수 이름 DB 로 추가하고 다시 배포해 주세요.' });
 
   const days = [1, 7, 30, 90].includes(Number(body.days)) ? Number(body.days) : 7;
   const since = Math.floor((now + KST) / DAY) * DAY - KST - (days - 1) * DAY; // 한국 시각 0시 기준
   try {
-    await env.DB.prepare('DELETE FROM visits WHERE started_at < ?1 OR (started_at IS NULL AND last_at < ?1)').bind(now - KEEP).run();
-    const { results } = await env.DB.prepare('SELECT id, started_at AS startedAt, source, detail, ref, landing, device, ip, events FROM visits WHERE started_at >= ?1 ORDER BY started_at DESC LIMIT ?2').bind(since, LIMIT).all();
+    await db.prepare('DELETE FROM visits WHERE started_at < ?1 OR (started_at IS NULL AND last_at < ?1)').bind(now - KEEP).run();
+    const { results } = await db.prepare('SELECT id, started_at AS startedAt, source, detail, ref, landing, device, ip, events FROM visits WHERE started_at >= ?1 ORDER BY started_at DESC LIMIT ?2').bind(since, LIMIT).all();
     return reply(200, { rows: results, limit: LIMIT });
   } catch (err) {
     if (/no such table/i.test(String(err && err.message))) return reply(200, { rows: [], limit: LIMIT }); // 아직 방문이 없어요
