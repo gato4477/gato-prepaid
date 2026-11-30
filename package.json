@@ -1,7 +1,6 @@
 {
   "name": "gato-prepaid-landing",
   "private": true,
-  "type": "module",
   "dependencies": {
     "@netlify/blobs": "^11.1.12"
   }
