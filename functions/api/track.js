@@ -1,41 +1,29 @@
-// 접속 기록 저장 (Cloudflare Pages Functions): 방문 1건 = Firestore visits 문서 1개. IP는 서버에서 붙여요.
-// 가토통신(gatomobile.kr)과 같은 저장소를 쓰고, 첫 페이지 앞의 'prepaid:' 로 사이트를 구분해요.
-const PROJECT = 'gato-mobile';
-const API_KEY = 'AIzaSyDXed9i1ju0Nr8DXqGJZ4WMW8dcnIMP4i8';
-const DB = `projects/${PROJECT}/databases/(default)/documents`;
+// 접속 기록 저장 (Cloudflare Pages Functions): 방문 1건 = D1 데이터베이스의 한 줄. IP는 서버에서 붙여요.
+// 가토선불폰 전용 저장소예요. Cloudflare 설정 → 바인딩에서 D1 데이터베이스를 변수 이름 DB 로 연결해야 저장됩니다.
 const BOT = /bot|crawl|spider|slurp|yeti|daumoa|headless|lighthouse|facebookexternalhit|kakaotalk-scrap|preview|curl|wget|python-/i;
+const KEEP = 90 * 864e5, MAX_EVENTS = 80;
 const recent = new Map(); // 같은 인스턴스 안에서의 간단한 도배 방지
 
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS visits (id TEXT PRIMARY KEY, started_at INTEGER, last_at INTEGER NOT NULL,
+    source TEXT, detail TEXT, ref TEXT, landing TEXT, device TEXT, ip TEXT, events TEXT NOT NULL)`,
+  'CREATE INDEX IF NOT EXISTS visits_started ON visits (started_at)'
+];
+// 첫 방문 정보는 처음 저장한 값을 유지하고, 누른 버튼만 뒤에 덧붙여요
+const SAVE = `INSERT INTO visits (id, started_at, last_at, source, detail, ref, landing, device, ip, events)
+  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, json_array(json(?10)))
+  ON CONFLICT (id) DO UPDATE SET
+    started_at = COALESCE(visits.started_at, excluded.started_at), source = COALESCE(visits.source, excluded.source),
+    detail = COALESCE(visits.detail, excluded.detail), ref = COALESCE(visits.ref, excluded.ref),
+    landing = COALESCE(visits.landing, excluded.landing), device = COALESCE(visits.device, excluded.device),
+    ip = COALESCE(visits.ip, excluded.ip), last_at = excluded.last_at,
+    events = CASE WHEN json_array_length(visits.events) < ${MAX_EVENTS} THEN json_insert(visits.events, '$[#]', json(?10)) ELSE visits.events END`;
+
 const clean = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001F]/g, ' ').trim().slice(0, max);
-const str = (s, max) => ({ stringValue: clean(s, max) });
-const time = (ms, now) => ({ timestampValue: new Date(Number.isFinite(ms) && Math.abs(now - ms) < 12 * 3600 * 1000 ? ms : now).toISOString() });
-
-function buildWrite(sid, event, meta, ip, now) {
-  const e = { k: str(event.k === 'click' ? 'click' : 'view', 5), t: time(event.t, now), p: str(event.p, 200) };
-  if (event.k === 'click') Object.assign(e, { l: str(event.l, 80), a: str(event.a, 20), h: str(event.h, 300) });
-  const fields = meta ? {
-    startedAt: time(meta.t0, now), source: str(meta.source, 30), detail: str(meta.detail, 120),
-    ref: str(meta.ref, 200), landing: str(meta.landing, 200), device: str(meta.device, 10), ip: str(ip, 45)
-  } : {};
-  return {
-    update: { name: `${DB}/visits/${sid}`, fields },
-    updateMask: { fieldPaths: Object.keys(fields) },
-    updateTransforms: [
-      { fieldPath: 'events', appendMissingElements: { values: [{ mapValue: { fields: e } }] } },
-      { fieldPath: 'lastAt', setToServerValue: 'REQUEST_TIME' }
-    ]
-  };
-}
-
-async function commit(write) {
-  return fetch(`https://firestore.googleapis.com/v1/${DB}:commit?key=${API_KEY}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [write] })
-  });
-}
-
+const near = (ms, now) => Number.isFinite(ms) && Math.abs(now - ms) < 12 * 3600 * 1000 ? Math.round(ms) : now;
 const reply = (status, obj) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
-export async function onRequestPost({ request }) {
+export async function onRequestPost({ request, env }) {
   if (BOT.test(request.headers.get('User-Agent') || '')) return reply(200, { ok: true, skipped: 'bot' });
 
   // 우리 사이트 화면에서 보낸 것만 받아요
@@ -45,6 +33,7 @@ export async function onRequestPost({ request }) {
   let body; try { body = await request.json(); } catch { body = {}; }
   const { sid, event, meta } = body || {};
   if (!/^[a-z0-9]{20,32}$/.test(sid || '') || !event || typeof event !== 'object') return reply(400, { ok: false, error: 'bad' });
+  if (!env.DB) return reply(503, { ok: false, error: 'no_db' });
 
   const ip = clean(request.headers.get('CF-Connecting-IP'), 45) || 'unknown';
   const now = Date.now();
@@ -52,15 +41,24 @@ export async function onRequestPost({ request }) {
   if (hits.length >= 60) return reply(429, { ok: false, error: 'too_many' });
   hits.push(now); if (recent.size > 5000) recent.clear(); recent.set(ip, hits);
 
-  const m = meta && typeof meta === 'object' ? { ...meta, landing: 'prepaid:' + String(meta.landing || '/').replace(/^prepaid:/, '') } : null;
+  const e = { k: event.k === 'click' ? 'click' : 'view', t: near(event.t, now), p: clean(event.p, 200) };
+  if (e.k === 'click') Object.assign(e, { l: clean(event.l, 80), a: clean(event.a, 20), h: clean(event.h, 300) });
+  const m = meta && typeof meta === 'object' ? meta : null;
+  const first = m ? [near(m.t0, now), now, clean(m.source, 30), clean(m.detail, 120), clean(m.ref, 200),
+    clean(String(m.landing || '/').replace(/^prepaid:/, ''), 200), clean(m.device, 10), ip]
+    : [null, now, null, null, null, null, null, null];
+  const save = () => env.DB.prepare(SAVE).bind(sid, ...first, JSON.stringify(e)).run();
   try {
-    let r = await commit(buildWrite(sid, event, m, ip, now));
-    // 이미 저장된 방문의 첫 정보는 바꿀 수 없게 막혀 있어서, 그럴 땐 클릭만 덧붙여요
-    if (r.status === 403 && m) r = await commit(buildWrite(sid, event, null, ip, now));
-    if (!r.ok) { console.error('track', r.status, (await r.text()).slice(0, 300)); return reply(502, { ok: false, error: 'store ' + r.status }); }
+    try { await save(); } catch (err) {
+      if (!/no such table/i.test(String(err && err.message))) throw err;
+      await env.DB.batch(SCHEMA.map(q => env.DB.prepare(q))); // 처음 한 번만 표를 만들어요
+      await save();
+    }
+    // 90일 지난 기록은 가끔 지워요 (관리자 화면을 열 때도 지워져요)
+    if (m && Math.random() < 0.05) await env.DB.prepare('DELETE FROM visits WHERE started_at < ?1 OR (started_at IS NULL AND last_at < ?1)').bind(now - KEEP).run();
     return reply(200, { ok: true });
-  } catch (e) {
-    console.error('track', e);
+  } catch (err) {
+    console.error('track', err);
     return reply(502, { ok: false, error: 'store' });
   }
 }

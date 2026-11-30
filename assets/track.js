@@ -1,5 +1,5 @@
 /* 가토선불폰 접속 기록: 유입 경로와 우리 사이트 안에서 누른 버튼만 /api/track 으로 보냅니다.
-   가토통신 관리자(gatomobile.kr)의 '접속 기록'에서 함께 봅니다.
+   이 사이트 관리자의 '접속 기록'(/admin/visits)에서 봅니다.
    내 방문을 빼려면 주소 끝에 ?notrack=1 (다시 기록: ?notrack=0)
    입력한 글자는 보내지 않고, 외부 사이트로 넘어간 뒤의 행동은 알 수 없어요. */
 (function () {
@@ -66,7 +66,7 @@
   /* 30분 넘게 쉬었거나, 다른 경로(광고·검색 등)로 새로 들어오면 새 방문 */
   if (!v || !v.id || now - v.last > IDLE || (s.external && s.key !== v.key)) {
     v = { id: newId(), last: now, n: 0, ok: false, key: s.key, meta: {
-      t0: now, source: s.src, detail: s.detail, ref: s.ref, landing: cut('prepaid:' + page(), 200),
+      t0: now, source: s.src, detail: s.detail, ref: s.ref, landing: page(),
       device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? '모바일' : 'PC' } };
   }
   function save() { set(KEY, JSON.stringify(v)); }
