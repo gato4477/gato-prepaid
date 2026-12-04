@@ -63,9 +63,17 @@
 
   var now = Date.now(), s = source(), v = null;
   try { v = JSON.parse(get(KEY) || 'null'); } catch (e) {}
+  /* 이 브라우저에서 몇 번째 방문인지 (마지막 방문 뒤 90일이 지나면 처음부터) */
+  function countVisit(had) {
+    var c = null; try { c = JSON.parse(get('gato_seen') || 'null'); } catch (e) {}
+    if (!c || !c.n || now - c.at > 90 * 864e5) c = { n: had ? 1 : 0 };
+    c.n++; c.at = now; set('gato_seen', JSON.stringify(c));
+    return c.n;
+  }
   /* 30분 넘게 쉬었거나, 다른 경로(광고·검색 등)로 새로 들어오면 새 방문 */
   if (!v || !v.id || now - v.last > IDLE || (s.external && s.key !== v.key)) {
-    v = { id: newId(), last: now, n: 0, key: s.key, meta: {
+    var had = !!(v && v.id);
+    v = { id: newId(), nv: countVisit(had), last: now, n: 0, key: s.key, meta: {
       t0: now, source: s.src, detail: s.detail, ref: s.ref, landing: page(),
       device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? '모바일' : 'PC' } };
   }
@@ -73,17 +81,42 @@
 
   function send(ev) {
     try { var latest = JSON.parse(get(KEY) || 'null'); if (latest && latest.id === v.id) v = latest; } catch (e) {}
-    if (v.n >= MAX) return;
+    if (v.n >= (ev.k === 'leave' ? MAX + 15 : MAX)) return;
     v.n++; v.last = Date.now(); save();
     /* 방문 정보는 매번 같이 보내요. 저장소는 처음 받은 값만 남기고, 첫 전송이 빠졌어도 목록에 보여요. */
     var body = { sid: v.id, meta: v.meta, event: ev };
+    /* 화면을 떠나는 순간의 기록은 sendBeacon 이 더 잘 도착해요 */
+    if (ev.k === 'leave' && navigator.sendBeacon) {
+      try { if (navigator.sendBeacon('/api/track', new Blob([JSON.stringify(body)], { type: 'application/json' }))) return; } catch (e) {}
+    }
     try {
       fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true })
         .catch(function () {});
     } catch (e) {}
   }
 
-  send({ k: 'view', p: page(), t: now });
+  send({ k: 'view', p: page(), t: now, n: v.nv || 0 });
+
+  /* ---------- 머문 시간·스크롤 ---------- */
+  /* 화면을 실제로 보고 있던 시간과 가장 많이 내려본 위치를, 화면을 벗어날 때 보내요 */
+  var pv = newId().slice(-10), seen = 0, from = document.visibilityState === 'hidden' ? 0 : Date.now(), deep = 0, sent = { s: -9, d: -99 }, leaves = 0;
+  function measure() {
+    var d = document.documentElement, h = Math.max(d.scrollHeight, document.body ? document.body.scrollHeight : 0);
+    if (h) deep = Math.max(deep, Math.min(100, Math.round(((window.pageYOffset || d.scrollTop) + window.innerHeight) / h * 100)));
+  }
+  function pause() {
+    if (from) { seen += Math.min(Date.now() - from, IDLE); from = 0; }
+    measure();
+    var s = Math.round(seen / 1000);
+    if (leaves >= 5 || (s - sent.s < 3 && deep - sent.d < 10)) return;
+    sent = { s: s, d: deep }; leaves++;
+    send({ k: 'leave', p: page(), t: Date.now(), id: pv, s: s, d: deep });
+  }
+  window.addEventListener('scroll', measure, { passive: true });
+  window.addEventListener('load', measure);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') pause(); else if (!from) from = Date.now(); });
+  window.addEventListener('pagehide', pause);
+  window.addEventListener('pageshow', function (e) { if (e.persisted && !from) from = Date.now(); });
 
   /* ---------- 버튼·링크 클릭 ---------- */
   function area(el) {

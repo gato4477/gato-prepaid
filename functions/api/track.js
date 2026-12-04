@@ -1,7 +1,7 @@
 // 접속 기록 저장 (Cloudflare Pages Functions): 방문 1건 = D1 데이터베이스의 한 줄. IP는 서버에서 붙여요.
 // 가토선불폰 전용 저장소예요. Cloudflare 설정 → 바인딩에 D1 데이터베이스가 연결돼 있어야 저장됩니다.
 const BOT = /bot|crawl|spider|slurp|yeti|daumoa|headless|lighthouse|facebookexternalhit|kakaotalk-scrap|preview|curl|wget|python-/i;
-const KEEP = 90 * 864e5, MAX_EVENTS = 80;
+const KEEP = 90 * 864e5, MAX_EVENTS = 100;
 const recent = new Map(); // 같은 인스턴스 안에서의 간단한 도배 방지
 
 const SCHEMA = [
@@ -42,7 +42,16 @@ export async function onRequestPost({ request, env }) {
   if (hits.length >= 60) return reply(429, { ok: false, error: 'too_many' });
   hits.push(now); if (recent.size > 5000) recent.clear(); recent.set(ip, hits);
 
-  const e = { k: event.k === 'click' ? 'click' : 'view', t: near(event.t, now), p: clean(event.p, 200) };
+  const num = (n, max) => Math.max(0, Math.min(max, Math.round(Number(n) || 0)));
+  const k = event.k === 'click' || event.k === 'leave' ? event.k : 'view';
+  const e = { k, t: near(event.t, now), p: clean(event.p, 200) };
+  if (k === 'view') {
+    if (event.n) e.n = num(event.n, 9999);
+    // IP로 추정한 접속 지역 (Cloudflare가 알려줘요)
+    const cf = request.cf || {};
+    if (cf.country) Object.assign(e, { co: clean(cf.country, 2), rg: clean(cf.regionCode, 3), ct: clean(cf.city, 40) });
+  }
+  if (k === 'leave') Object.assign(e, { id: clean(event.id, 12), s: num(event.s, 86400), d: num(event.d, 100) });
   if (e.k === 'click') Object.assign(e, { l: clean(event.l, 80), a: clean(event.a, 20), h: clean(event.h, 300) });
   const m = meta && typeof meta === 'object' ? meta : null;
   const first = m ? [near(m.t0, now), now, clean(m.source, 30), clean(m.detail, 120), clean(m.ref, 200),
