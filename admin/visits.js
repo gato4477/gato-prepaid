@@ -79,7 +79,7 @@
       if (!on) return main;
       const steps = r.events.map(e => `<li><time>${esc(new Date(e.t).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul' }))}</time>${e.k === 'view' ? `<span><b>${esc(pageName(e.p))}</b> 페이지를 열었어요</span>` : `<span>${e.h === 'form:sent' ? esc(e.l) : `「${esc(e.l)}」 누름`} <small>${esc([pageName(e.p), e.a].filter(Boolean).join(' · '))}${e.h && e.h !== 'form:sent' ? ' → ' + esc(e.h) : ''}</small>${goalOf(e.h) ? ` <span class="chip">${goalOf(e.h)}</span>` : ''}</span>`}</li>`).join('');
       const stays = r.stay.list.map(o => `${esc(pageName(o.p))} ${dur(o.s)} · ${o.d}%까지`).join(' / ');
-      return main + `<tr class="vd"><td colspan="13">${r.ref ? `<p class="note">들어오기 전 주소: ${esc(r.ref)}</p>` : ''}${stays ? `<p class="note">화면별 머문 시간·스크롤: ${stays}</p>` : ''}<ol>${steps}</ol></td></tr>`;
+      return main + `<tr class="vd"><td colspan="13">${r.ref ? `<p class="note">들어오기 전 주소: ${/^https?:\/\//i.test(r.ref) ? `<a href="${esc(r.ref)}" target="_blank" rel="noopener noreferrer">${esc(r.ref)}</a>` : esc(r.ref)}</p>` : ''}${stays ? `<p class="note">화면별 머문 시간·스크롤: ${stays}</p>` : ''}<ol>${steps}</ol></td></tr>`;
     }).join('') || '<tr><td colspan="13" class="dim" style="padding:20px">조건에 맞는 기록이 없어요.</td></tr>';
     $('vPage').textContent = `${page + 1} / ${pages} 페이지`;
     $('vPrev').disabled = page === 0; $('vNext').disabled = page >= pages - 1;
