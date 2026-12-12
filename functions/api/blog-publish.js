@@ -45,10 +45,31 @@ export async function onRequestPost({ request, env }) {
       if (!res.ok) throw Error('GitHub ' + res.status + ': ' + (value.message || '오류'));
       return reply(200, { sha: value.sha });
     }
+    if (step === 'delete') {
+      let d; try { d = await request.json(); } catch { return reply(400, { error: '입력 형식 오류' }); }
+      const slug = d && d.slug;
+      if (!valid(slug) || !/^[a-z0-9-]{1,80}$/.test(slug)) return reply(400, { error: '글 주소를 확인하세요.' });
+      for (let attempt = 0; ; attempt++) {
+        const head = (await call('git/ref/heads/' + branch)).object.sha;
+        const baseTree = (await call('git/commits/' + head)).tree.sha;
+        const lr = await gh(`contents/blog/posts.json?ref=${head}`, { headers: { Accept: 'application/vnd.github.raw+json' } });
+        let list = lr.ok ? JSON.parse(await lr.text()) : [];
+        list = list.filter(p => p.slug !== slug);
+        const tree = [
+          { path: `blog/posts/${slug}.json`, mode: '100644', type: 'blob', sha: null },
+          { path: 'blog/posts.json', mode: '100644', type: 'blob', content: JSON.stringify(list, null, 2) }
+        ];
+        const newTree = await call('git/trees', 'POST', { base_tree: baseTree, tree });
+        const commit = await call('git/commits', 'POST', { message: `Delete blog post ${slug}` + (branch === 'main' ? '' : ' [skip netlify]'), tree: newTree.sha, parents: [head] });
+        try { await call('git/refs/heads/' + branch, 'PATCH', { sha: commit.sha, force: false }); }
+        catch (e) { if (e.status === 422 && attempt < 1) continue; throw e; }
+        return reply(200, { ok: true });
+      }
+    }
     if (step !== 'publish') return reply(400, { error: '관리자 화면을 새로고침한 뒤 다시 시도하세요.' });
 
     let data; try { data = await request.json(); } catch { return reply(400, { error: '입력 형식 오류' }); }
-    const { title, slug, summary, html, published, images = [], coverName, edit = false } = data || {};
+    const { title, slug, summary, html, published, images = [], coverName, edit = false, category = '', publishAt = null, removeCover = false } = data || {};
     if (!valid(title) || !valid(html) || !valid(slug) || !/^[a-z0-9-]{1,80}$/.test(slug) || title.length > 200 || html.length > 250000 || !Array.isArray(images) || images.length > 25)
       return reply(400, { error: '제목, 주소, HTML 또는 이미지 수를 확인하세요.' });
     if (images.some(i => !i || !valid(i.name) || !EXT[i.type] || !/^[0-9a-f]{40}$/.test(i.sha || ''))) return reply(400, { error: '이미지 형식이 올바르지 않습니다.' });
@@ -66,6 +87,7 @@ export async function onRequestPost({ request, env }) {
       if (oldText !== null && !edit) return reply(409, { error: '이미 사용 중인 글 주소입니다. 글 관리에서 수정하세요.' });
       if (oldText === null && edit) return reply(404, { error: '수정할 글이 없습니다.' });
       const oldPost = oldText === null ? null : JSON.parse(oldText);
+      if (publishAt !== null && (typeof publishAt !== 'string' || isNaN(Date.parse(publishAt)))) return reply(400, { error: '예약 시각을 확인하세요.' });
 
       const uploaded = new Map(), tree = [], stamp = Date.now(); let cover = null;
       images.forEach((img, i) => {
@@ -88,14 +110,15 @@ export async function onRequestPost({ request, env }) {
 
       const now = new Date().toISOString();
       const post = { title, slug, summary: String(summary || '').slice(0, 500), body_html: body,
-        cover_path: cover || oldPost?.cover_path || [...uploaded.values()][0] || null, published: !!published,
-        published_at: published ? (oldPost?.published_at || now) : null, created_at: oldPost?.created_at || now, updated_at: now };
+        category: String(category || '').slice(0, 40),
+        cover_path: cover || (removeCover ? null : (oldPost?.cover_path || [...uploaded.values()][0] || null)), published: !!published,
+        published_at: published ? (publishAt || (oldPost?.published && oldPost.published_at && oldPost.published_at <= now ? oldPost.published_at : now)) : null, created_at: oldPost?.created_at || now, updated_at: now };
 
       const listText = await read('blog/posts.json');
       let list = [];
       if (listText !== null) { try { list = JSON.parse(listText); } catch { throw Error('기존 글 목록 파일을 읽지 못했습니다.'); } }
       list = list.filter(p => p.slug !== slug);
-      list.unshift({ slug, title, summary: post.summary, cover_path: post.cover_path, published: post.published, published_at: post.published_at });
+      list.unshift({ slug, title, summary: post.summary, category: post.category, cover_path: post.cover_path, published: post.published, published_at: post.published_at, updated_at: now });
 
       tree.push({ path: `blog/posts/${slug}.json`, mode: '100644', type: 'blob', content: JSON.stringify(post, null, 2) });
       tree.push({ path: 'blog/posts.json', mode: '100644', type: 'blob', content: JSON.stringify(list, null, 2) });
