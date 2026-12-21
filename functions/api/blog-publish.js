@@ -132,7 +132,7 @@ export async function onRequestPost({ request, env }) {
         if (e.status === 422 && attempt < 1) continue; // 그 사이 다른 저장이 있었으면 한 번 더
         throw e;
       }
-      return reply(200, { ok: true, url: '/blog/post.html?slug=' + encodeURIComponent(slug) });
+      return reply(200, { ok: true, url: '/blog/' + encodeURIComponent(slug) });
     }
   } catch (e) {
     return reply(500, { error: e.message });

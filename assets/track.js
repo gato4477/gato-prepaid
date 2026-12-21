@@ -57,7 +57,9 @@
 
   function page() {
     var p = dec(location.pathname).replace(/\.html$/, ''), slug = new URLSearchParams(location.search).get('slug');
+    var m = p.match(/^\/blog\/([^\/]+)$/);
     if (p === '/blog/post' && slug) p += '/' + slug;
+    else if (m && m[1] !== 'post' && m[1] !== 'index') p = '/blog/post/' + m[1];
     return cut(p, 200);
   }
 
