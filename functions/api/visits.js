@@ -25,6 +25,18 @@ export async function onRequestPost({ request, env }) {
   }
   if (!db) return reply(503, { error: '접속 기록 저장소가 아직 연결되지 않았어요. Cloudflare 설정 → 바인딩에서 D1 데이터베이스를 변수 이름 DB 로 추가하고 다시 배포해 주세요.' });
 
+  // 글 조회수: 최근 90일, 같은 방문에서 여러 번 열어도 1번
+  if (body.views) {
+    try {
+      const { results } = await db.prepare("SELECT json_extract(e.value, '$.p') AS p, COUNT(DISTINCT v.id) AS n FROM visits v, json_each(v.events) e WHERE v.started_at >= ?1 AND json_extract(e.value, '$.k') = 'view' GROUP BY 1").bind(now - KEEP).all();
+      return reply(200, { views: results });
+    } catch (err) {
+      if (/no such table/i.test(String(err && err.message))) return reply(200, { views: [] });
+      console.error('views', err);
+      return reply(502, { error: '조회수를 읽지 못했어요.' });
+    }
+  }
+
   const yesterday = body.days === 'yesterday';
   const days = [1, 7, 30, 90].includes(Number(body.days)) ? Number(body.days) : 7;
   const today = Math.floor((now + KST) / DAY) * DAY - KST; // 한국 시각 오늘 0시

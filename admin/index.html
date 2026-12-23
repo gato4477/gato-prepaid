@@ -16,7 +16,7 @@ label{display:block;margin:15px 0 6px;font-weight:700}input,textarea{width:100%;
 .hint{color:#566b7b;font-size:13px}#msg{white-space:pre-wrap}.del{background:#fde8e8;color:#b3261e}
 .pub{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pub input{width:auto;padding:7px 10px}
 </style></head><body><header><a href="/">← 사이트</a>　<a href="/blog/">블로그 보기</a>　<a href="/admin/visits">접속 기록</a><h1>블로그 관리자</h1></header><main><section class="panel">
-<label>관리자 비밀번호</label><input id="password" type="password" autocomplete="off" placeholder="관리자 비밀번호">
+<label>관리자 비밀번호</label><input id="password" type="password" autocomplete="off" placeholder="관리자 비밀번호"><p class="hint">비밀번호를 넣고 Enter를 누르면 글마다 조회수(최근 90일)가 보여요.</p>
 <div class="vh"><h2>블로그 글 목록</h2><button type="button" id="newPost" style="background:#45b9e7;color:#fff">새 글 쓰기</button></div>
 <div id="postList">불러오는 중…</div><hr>
 <div class="vh"><h2 id="formHeading">블로그 글쓰기</h2><div class="row"><button type="button" id="saveDraft" class="sb">임시저장</button><button type="button" id="submit" style="background:#45b9e7;color:#fff">발행하기</button></div></div>
@@ -30,4 +30,4 @@ label{display:block;margin:15px 0 6px;font-weight:700}input,textarea{width:100%;
 <div class="card"><strong>카테고리</strong><div class="cats" id="cats"></div><div class="row" style="flex-wrap:nowrap"><input id="newCat" placeholder="새 카테고리" style="flex:1;min-width:0;padding:9px"><button type="button" class="sb" id="addCat">추가</button></div></div>
 <div class="card"><strong>검색 설명 (SEO)</strong><textarea id="summary" rows="3" maxlength="160" placeholder="검색 결과에 보일 한두 줄 요약" style="margin-top:10px"></textarea><span class="hint">비워두면 본문 첫 문단이 자동으로 들어가요</span></div>
 <button type="button" class="sb del" id="delPost" style="display:none;width:100%;padding:12px">이 글 삭제</button></div></div>
-<p id="msg" role="status"></p></section></main><script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script><script src="/admin/admin.js"></script></body></html>
+<p id="msg" role="status"></p></section></main><script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script><script src="/admin/admin.js?v=2"></script></body></html>
