@@ -90,7 +90,7 @@
     const me = ++loading, first = $('panel').hidden, say = t => { $(first ? 'msg' : 'vCount').textContent = t; };
     say('불러오는 중…');
     try {
-      const res = await fetch('/api/visits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password, days: Number($('vDays').value) }) });
+      const res = await fetch('/api/visits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password, days: $('vDays').value }) });
       const data = await res.json().catch(() => ({}));
       if (me !== loading) return;
       if (!res.ok) return say(data.error || '접속 기록을 불러오지 못했어요. (' + res.status + ')');
