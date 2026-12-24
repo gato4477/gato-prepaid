@@ -120,6 +120,9 @@ export async function onRequestPost({ request, env }) {
       list = list.filter(p => p.slug !== slug);
       list.unshift({ slug, title, summary: post.summary, category: post.category, cover_path: post.cover_path, published: post.published, published_at: post.published_at, updated_at: now });
 
+      // 수정해도 자리가 바뀌지 않게 발행일 최신순으로 정렬해요 (임시저장은 수정일 기준)
+      list.sort((a, b) => Date.parse(b.published_at || b.updated_at || 0) - Date.parse(a.published_at || a.updated_at || 0));
+
       tree.push({ path: `blog/posts/${slug}.json`, mode: '100644', type: 'blob', content: JSON.stringify(post, null, 2) });
       tree.push({ path: 'blog/posts.json', mode: '100644', type: 'blob', content: JSON.stringify(list, null, 2) });
 
