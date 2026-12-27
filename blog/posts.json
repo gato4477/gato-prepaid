@@ -1,5 +1,13 @@
 [
   {
+    "slug": "prepaid-recharge-number-expiry",
+    "title": "선불폰 충전 안 하면 번호는 언제 해지될까? 수신 가능 기간과 번호 유지 방법",
+    "summary": "선불폰은 잔액을 다 쓴 날부터 15일간 수신만 되고, 그 뒤 30일이 지나면 직권해지돼요. KT망·LG망 차감 방식과 번호를 지키는 충전 방법을 정리했어요.",
+    "cover_path": null,
+    "published": false,
+    "published_at": null
+  },
+  {
     "slug": "seonbulponngiran-ngeotteon-saramngege-pilngyohago-ngeotteohge-sangyonghalkk",
     "title": "선불폰이란? 어떤 사람에게 필요하고 어떻게 사용할까요?",
     "summary": "",
