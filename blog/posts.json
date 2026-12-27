@@ -1,5 +1,55 @@
 [
   {
+    "slug": "minor-prepaid-phone-documents",
+    "title": "미성년자 선불폰 개통, 부모가 챙길 서류와 방문 방법",
+    "summary": "미성년자 선불폰은 온라인 셀프 개통이 안 되고 보호자가 센터를 방문해야 해요. 부모님이 갈 때와 대리인이 갈 때 필요한 서류를 나눠 정리했어요.",
+    "category": "개통 방법",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-27T13:30:15.000Z"
+  },
+  {
+    "slug": "prepaid-roaming-international-call",
+    "title": "선불폰 해외 로밍 되나요? KT망·LG망 차이와 국제전화 거는 법",
+    "summary": "KT망 선불폰은 출국 전에 신청하면 로밍이 되고 LG망 선불폰은 안 돼요. 로밍 신청 방법, LG망 대안, 002 국제전화 거는 순서를 정리했어요.",
+    "category": "선불폰",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-27T13:30:14.000Z"
+  },
+  {
+    "slug": "prepaid-nfc-usim-transit-card",
+    "title": "선불폰 교통카드 안 될 때, NFC 유심 확인과 해결 방법",
+    "summary": "선불폰에서 삼성페이 교통카드가 안 되면 NFC 유심인지부터 확인하세요. 번호 등록 코드와 아이폰 티머니 사용법까지 순서대로 정리했어요.",
+    "category": "유심·eSIM",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-27T13:30:13.000Z"
+  },
+  {
+    "slug": "prepaid-hotspot-public-wifi",
+    "title": "선불폰 핫스팟 되나요? 데이터 차감과 공용 와이파이 차이",
+    "summary": "선불폰도 요금제 데이터 안에서 핫스팟을 쓸 수 있어요. LG U+ 공용 와이파이가 안 되는 이유와 데이터 소진 뒤 속도, 무료 공공와이파이를 정리했어요.",
+    "category": "선불폰",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-27T13:30:12.000Z"
+  },
+  {
+    "slug": "unlimited-call-1588-extra-charge",
+    "title": "통화 무제한인데 요금이 왜 나올까? 1588·050 부가통화 정리",
+    "summary": "통화 기본제공 요금제라도 1588, 1577, 050 번호는 부가통화에서 빠져요. 해당 번호와 대기 시간 계산, 통화료 줄이는 방법을 정리했어요.",
+    "category": "선불폰",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-27T13:30:11.000Z"
+  },
+  {
     "slug": "prepaid-recharge-number-expiry",
     "title": "선불폰 충전 안 하면 번호는 언제 해지될까? 수신 가능 기간과 번호 유지 방법",
     "summary": "선불폰은 잔액을 다 쓴 날부터 15일간 수신만 되고, 그 뒤 30일이 지나면 직권해지돼요. KT망·LG망 차감 방식과 번호를 지키는 충전 방법을 정리했어요.",
