@@ -1,5 +1,105 @@
 [
   {
+    "slug": "usim-not-recognized-after-activation",
+    "title": "유심 인식 안 될 때, SIM 카드 없음·번호 등록 실패 해결 방법",
+    "summary": "개통했는데 SIM 카드 없음이 뜨면 2~3번 껐다 켜 보세요. 문구별 원인, KT망·LG망 번호 등록 코드, KT 미납 정지폰에서 확인할 점을 정리했어요.",
+    "category": "유심·eSIM",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-28T12:06:23.000Z"
+  },
+  {
+    "slug": "identity-verification-carrier-mvno",
+    "title": "알뜰폰 본인인증 통신사 선택, KT망·LG망은 무엇을 골라야 할까?",
+    "summary": "알뜰폰 본인인증은 KT망이면 알뜰폰 KT, LG망이면 알뜰폰 LG U+를 고르세요. 내 망 확인 방법과 목록에 없을 때, 인증이 안 될 때 해결법을 정리했어요.",
+    "category": "알뜰폰",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-28T12:06:22.000Z"
+  },
+  {
+    "slug": "check-phone-lines-under-my-name",
+    "title": "내 명의로 된 휴대폰 조회 방법, 모르는 가입 문자가 왔을 때",
+    "summary": "가입한 적 없는 통신사 가입 문자가 왔다면 엠세이퍼나 PASS 앱에서 내 명의 회선을 무료로 조회하세요. 모르는 회선 정지와 신고 순서도 정리했어요.",
+    "category": "알뜰폰",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-28T12:06:21.000Z"
+  },
+  {
+    "slug": "change-phone-number-checklist",
+    "title": "휴대폰 번호 변경 방법, 카카오톡·은행은 어떻게 바꿔야 할까?",
+    "summary": "휴대폰 번호는 멤버십 앱이나 센터 방문으로 바꿀 수 있어요. 바꾸기 전에 확인할 것과 은행, 카카오톡, 본인인증을 옮기는 순서를 정리했어요.",
+    "category": "알뜰폰",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-28T12:06:20.000Z"
+  },
+  {
+    "slug": "convenience-store-prepaid-usim",
+    "title": "편의점 선불 유심 뭐 사야 할까? 바로유심·모두의 원칩·고고비 비교",
+    "summary": "KT망은 바로유심, LG망은 모두의 원칩을 사면 돼요. 가격과 파는 곳, 교통카드 지원 여부, 5,000원 고고비 유심을 사도 되는 경우를 비교했어요.",
+    "category": "유심·eSIM",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-28T12:06:19.000Z"
+  },
+  {
+    "slug": "lost-prepaid-phone-what-to-do",
+    "title": "선불폰 분실했을 때 대처 순서, 위치 찾기부터 분실 신고까지",
+    "summary": "선불폰을 잃어버렸다면 위치 찾기, 원격 잠금, 분실 신고 순서로 하세요. 아이폰·갤럭시 찾는 곳과 습득물 조회, 번호를 지키는 방법을 정리했어요.",
+    "category": "선불폰",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-28T12:06:18.000Z"
+  },
+  {
+    "slug": "phone-activation-face-verification",
+    "title": "휴대폰 개통 안면인증 꼭 해야 하나요? 대상과 대체 방법 정리",
+    "summary": "휴대폰 개통 안면인증은 모바일 신분증이나 당일 발급한 주민등록초본으로 대신할 수 있어요. 대상, 실패할 때 해결법, 2027년 달라지는 인증을 정리했어요.",
+    "category": "개통 방법",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-28T12:06:17.000Z"
+  },
+  {
+    "slug": "prepaid-plan-monthly-cost",
+    "title": "선불폰 요금제 한 달 얼마? 통화 위주·데이터 위주 비교",
+    "summary": "선불폰 요금제는 월 12,100원부터 있어요. 통화 위주와 데이터 위주 요금제, 유심값을 더한 첫 개통 비용, KT망 하루 요금까지 표로 비교했어요.",
+    "category": "선불폰",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-28T12:06:16.000Z"
+  },
+  {
+    "slug": "second-number-prepaid-dual-sim",
+    "title": "업무용 번호 만들기, 휴대폰 한 대로 번호 두 개 쓰는 방법",
+    "summary": "유심과 eSIM이 되는 휴대폰이면 한 대로 번호 두 개를 쓸 수 있어요. 가능한 기종, KT망·LG망 선택, 선불폰 요금제와 카카오톡 두 개 쓰는 법을 정리했어요.",
+    "category": "선불폰",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-28T12:06:15.000Z"
+  },
+  {
+    "slug": "weekend-night-phone-activation-hours",
+    "title": "일요일에도 휴대폰 개통 되나요? 주말·야간 개통 시간 정리",
+    "summary": "선불폰 신규 개통은 일요일에도 오전 8시부터 오후 9시 50분까지 돼요. 번호이동 시간과 공휴일, 늦은 밤에 미리 준비할 것까지 정리했어요.",
+    "category": "개통 방법",
+    "cover_path": null,
+    "published": false,
+    "published_at": null,
+    "updated_at": "2026-12-28T12:06:14.000Z"
+  },
+  {
     "slug": "illegal-spammer-check-release",
     "title": "불법스패머 등록 확인 및 해제 방법, 명의도용 소명 서류까지",
     "summary": "\"불법스패머로 가입불가\"가 뜨면 credit.or.kr에서 등록 통신사부터 확인하세요. 1년 뒤 해제하는 방법과 명의도용일 때 신고·소명하는 순서를 정리했어요.",
