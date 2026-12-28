@@ -1,5 +1,15 @@
 [
   {
+    "slug": "prepaid-recharge-number-expiry",
+    "title": "선불폰 충전 안 하면 번호는 언제 해지될까? 수신 가능 기간과 번호 유지 방법",
+    "summary": "선불폰은 잔액을 다 쓴 날부터 15일간 수신만 되고, 그 뒤 30일이 지나면 직권해지돼요. KT망·LG망 차감 방식과 번호를 지키는 충전 방법을 정리했어요.",
+    "category": "선불폰",
+    "cover_path": "/blog/images/prepaid-recharge-number-expiry/1798420836375-03.png",
+    "published": true,
+    "published_at": "2026-12-28T01:20:36.375Z",
+    "updated_at": "2026-12-28T01:20:36.375Z"
+  },
+  {
     "slug": "minor-prepaid-phone-documents",
     "title": "미성년자 선불폰 개통, 부모가 챙길 서류와 방문 방법",
     "summary": "미성년자 선불폰은 온라인 셀프 개통이 안 되고 보호자가 센터를 방문해야 해요. 부모님이 갈 때와 대리인이 갈 때 필요한 서류를 나눠 정리했어요.",
@@ -48,16 +58,6 @@
     "published": false,
     "published_at": null,
     "updated_at": "2026-12-27T13:30:11.000Z"
-  },
-  {
-    "slug": "prepaid-recharge-number-expiry",
-    "title": "선불폰 충전 안 하면 번호는 언제 해지될까? 수신 가능 기간과 번호 유지 방법",
-    "summary": "선불폰은 잔액을 다 쓴 날부터 15일간 수신만 되고, 그 뒤 30일이 지나면 직권해지돼요. KT망·LG망 차감 방식과 번호를 지키는 충전 방법을 정리했어요.",
-    "category": "선불폰",
-    "cover_path": null,
-    "published": false,
-    "published_at": null,
-    "updated_at": "2026-12-27T13:25:08.000Z"
   },
   {
     "slug": "post-20261224-w4u9a",
