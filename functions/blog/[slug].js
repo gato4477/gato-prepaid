@@ -1,5 +1,6 @@
 // 블로그 글 페이지: /blog/<글주소>
 // 검색 로봇이 바로 읽을 수 있게 제목·본문을 처음부터 담아서 보내요. 글 데이터는 blog/posts/<글주소>.json
+import { MOVED } from '../_moved.js';
 const SITE = 'https://xn--h49a23sumlf7l.kr';
 const SLUG = /^[a-z0-9가-힣-]{1,80}$/;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,6 +28,9 @@ export async function onRequestGet({ request, env, params, next }) {
   }
   // 목록, 스타일, 스크립트 같은 다른 파일은 그대로
   if (slug === 'index' || !SLUG.test(slug)) return next();
+
+  // 가토통신으로 옮긴 글은 새 주소로 넘겨요
+  if (Object.hasOwn(MOVED, slug)) return Response.redirect(MOVED[slug], 301);
 
   const res = await env.ASSETS.fetch(new URL('/blog/posts/' + encodeURIComponent(slug) + '.json', url));
   let p = null; if (res.ok) { try { p = await res.json(); } catch {} }
