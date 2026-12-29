@@ -1,5 +1,11 @@
-// 가토통신으로 옮긴 글: 옛 글 주소 → 새 주소. 여기에 적으면 옛 주소가 새 글로 자동 연결되고(301), 사이트맵에서 빠져요.
-// 옛 글 파일은 지우지 않고 blog/posts/ 에 그대로 둬요. 줄을 지우면 옛 글이 다시 열려요.
+// 가토선불폰 블로그는 2026-12-29에 가토통신으로 옮겼어요. 옛 글 주소 → 가토통신 글 주소.
+// 가토통신에서 글 제목을 바꾸면 주소도 바뀌니 여기도 함께 고쳐 주세요.
+export const BLOG = 'https://gatomobile.kr/blog';
 export const MOVED = {
-  'seonbulponngiran-ngeotteon-saramngege-pilngyohago-ngeotteohge-sangyonghalkk': 'https://gatomobile.kr/blog/' + encodeURIComponent('선불폰이란-뜻과-알뜰폰-차이-어떤-사람에게-맞을까')
+  'seonbulponngiran-ngeotteon-saramngege-pilngyohago-ngeotteohge-sangyonghalkk': '선불폰이란-뜻과-알뜰폰-차이-어떤-사람에게-맞을까',
+  '2': '휴대폰-요금-장기미납인데-선불유심-개통-될까요-미납-있어도-바로-개통하는-2가지-방법',
+  '3': '개인파산-휴대폰-개통-미납-통신비-있어도-본인명의-폰쓰는-방법',
+  'post-20261217-54cb5': '휴대폰-미납-정지-전-선불폰-개통-밀린-요금-내기-전까지-쓸-무제한-요금제',
+  'post-20261224-w4u9a': '휴대폰-요금-미납-신용등급-영향-정지-단계별-기간과-납부-연장-방법',
+  'prepaid-recharge-number-expiry': '선불폰-충전-안-하면-번호는-언제-해지될까-수신-가능-기간과-번호-유지-방법'
 };

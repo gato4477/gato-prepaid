@@ -3,7 +3,10 @@
   const $ = id => document.getElementById(id);
   const DIRECT = '직접 방문 / 정보 없음', PER = 50;
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  let all = [], page = 0, open = new Set(), titles = {}, password = '', limit = 2000, loading = 0;
+  let all = [], page = 0, open = new Set(), password = '', limit = 2000, loading = 0;
+
+  /* 가토통신으로 옮기기 전 블로그 글 제목 (예전 기록에 보여요) */
+  const titles = {"prepaid-recharge-number-expiry": "선불폰 충전 안 하면 번호는 언제 해지될까? 수신 가능 기간과 번호 유지 방법", "post-20261224-w4u9a": "휴대폰 요금 미납 신용등급 영향, 정지 단계별 기간과 납부 연장 방법", "2": "휴대폰 요금 장기미납인데 선불유심 개통 될까요? 미납 있어도 바로 개통하는 2가지 방법", "post-20261217-54cb5": "휴대폰 미납 정지 전 선불폰 개통, 밀린 요금 내기 전까지 쓸 무제한 요금제", "3": "개인파산 휴대폰 개통, 미납 통신비 있어도 본인명의 폰쓰는 방법", "seonbulponngiran-ngeotteon-saramngege-pilngyohago-ngeotteohge-sangyonghalkk": "선불폰이란? 어떤 사람에게 필요하고 어떻게 사용할까요?"};
 
   const KR = { 11: '서울', 26: '부산', 27: '대구', 28: '인천', 29: '광주', 30: '대전', 31: '울산', 50: '세종', 41: '경기', 42: '강원', 51: '강원', 43: '충북', 44: '충남', 45: '전북', 52: '전북', 46: '전남', 47: '경북', 48: '경남', 49: '제주' };
   const CITY = { Seoul: '서울', Busan: '부산', Daegu: '대구', Incheon: '인천', Gwangju: '광주', Daejeon: '대전', Ulsan: '울산', 'Sejong': '세종', 'Bucheon-si': '부천', Bucheon: '부천', 'Suwon': '수원', 'Suwon-si': '수원', 'Seongnam-si': '성남', 'Goyang-si': '고양', 'Yongin-si': '용인', 'Ansan-si': '안산', 'Anyang-si': '안양', 'Changwon': '창원', 'Cheongju-si': '청주', 'Jeonju': '전주', 'Cheonan': '천안', 'Pohang': '포항', 'Jeju City': '제주시' };
@@ -94,7 +97,6 @@
       const data = await res.json().catch(() => ({}));
       if (me !== loading) return;
       if (!res.ok) return say(data.error || '접속 기록을 불러오지 못했어요. (' + res.status + ')');
-      try { const posts = await (await fetch('/blog/posts.json')).json(); titles = Object.fromEntries(posts.map(p => [p.slug, p.title])); } catch (e) {}
       limit = data.limit; all = data.rows.map(summarize);
       const cur = $('vSrc').value, srcs = [...new Set(all.map(r => r.source).concat(cur || []))].sort();
       $('vSrc').innerHTML = '<option value="">전체 유입</option>' + srcs.map(s => `<option>${esc(s)}</option>`).join('');
